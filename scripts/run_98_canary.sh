@@ -11,8 +11,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1   # -> ncaa-wbb-hoops-raw repo root
 ROOT="$(pwd)"
-SDV_PY="C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py"
-PY="${SDV_PY}/.venv/Scripts/python.exe"
+. scripts/_venv.sh || exit 1
 
 if [ ! -f "canary_vendors.toml" ]; then
   echo "ERROR: canary_vendors.toml not found." >&2
@@ -20,7 +19,6 @@ if [ ! -f "canary_vendors.toml" ]; then
   exit 2
 fi
 
-export PYTHONPATH="${SDV_PY}:${ROOT}/python"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
 

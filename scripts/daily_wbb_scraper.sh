@@ -38,19 +38,17 @@ if [ -z "${NCAA_VENDOR:-}" ]; then
   echo "ERROR: NCAA_VENDOR must be set for a cron run (e.g. decodo_patchright)" >&2
   exit 2
 fi
-export SDV_PY="${SDV_PY:-/mnt/sdv_repos/sdv-py}"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
 
-# docs/SCRAPING_NOTES.md #5 (MBB sibling, shared engine): the launchers import
-# sportsdataverse from this WORKING TREE (PYTHONPATH), not a version pin -- a
-# feature branch here silently runs unreviewed code against a hostile,
-# ban-on-sight host.
-sdv_py_branch="$(git -C "${SDV_PY}" branch --show-current 2>/dev/null || echo "?")"
-if [ "${sdv_py_branch}" != "main" ]; then
-  echo "ERROR: SDV_PY (${SDV_PY}) is on branch '${sdv_py_branch}', not main -- refusing to scrape" >&2
+# The stages import sportsdataverse from this repo's own .venv, whose commit
+# uv.lock pins (scripts/_venv.sh) -- refuse to scrape when that venv is missing
+# or cannot import it, rather than fall through to an ambient install.
+. scripts/_venv.sh || exit 2
+"$PY" -c "import sportsdataverse" || {
+  echo "ERROR: ${PY} cannot import sportsdataverse -- run 'uv sync --frozen' in $(pwd); refusing to scrape" >&2
   exit 2
-fi
+}
 
 MAX_CONTESTS="${WBB_MAX_CONTESTS:-60}"
 

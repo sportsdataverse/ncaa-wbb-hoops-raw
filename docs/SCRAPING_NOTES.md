@@ -359,11 +359,11 @@ the worker ceiling is pool-relative (up to 8 clean on disjoint sticky ports).
    so re-running skips captured contests. Ctrl-C is always safe.
    - Note: `schedule_master`'s `captured` column is **vestigial** (always `False`);
      resume is purely file-exists.
-5. **Pull sdv-py main before running.** The launchers import sportsdataverse from
-   the sibling **working tree** via `PYTHONPATH="${SDV_PY}:${ROOT}/python"` and run
-   the sibling `.venv` — *not* this repo's locked venv (that one is for tests/CI).
-   If that checkout sits on someone's feature branch, the backfill silently runs
-   old code. This nearly re-ran the IP-burning version on MBB.
+5. **`uv.lock` decides which sdv-py runs.** Every launcher sources `scripts/_venv.sh`, which
+   runs this repo's own `.venv` and syncs it (`uv sync --frozen`) when it is missing or was not
+   synced from the current `uv.lock`; it refuses if the sync fails, or if another job is running from the venv. To change sdv-py, bump `uv.lock`
+   (`uv lock --upgrade-package sportsdataverse`). Until 2026-12-03 the launchers imported a
+   sibling sdv-py working tree instead, which nearly re-ran the IP-burning version.
 6. **Raw data IS committed** (the plan mandates it; the `-data` ingest reads
    `raw.githubusercontent.com/.../ncaa-wbb-hoops-raw/main/wbb/json/{cid}.json`).
    Do **not** gitignore `wbb/`. `.gitattributes` marks `.json.gz` binary —

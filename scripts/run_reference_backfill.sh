@@ -32,9 +32,7 @@ WORKERS="${WORKERS:-12}"
 PUSH="${PUSH:-1}"
 VENDOR="${VENDOR:-decodo_patchright}"
 case "$PWD" in *wbb*) LEAGUE=wbb ;; *) LEAGUE=mbb ;; esac
-SDV_PY="C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py"
-PY="${SDV_PY}/.venv/Scripts/python.exe"
-export PYTHONPATH="${SDV_PY};$(pwd)/python"
+. scripts/_venv.sh || exit 1
 
 mkdir -p logs
 LOG="logs/reference_backfill_$(date +%Y%m%d_%H%M%S).log"

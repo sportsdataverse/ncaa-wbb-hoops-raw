@@ -147,9 +147,9 @@ quarters model silently empties those seasons.
 
 ## Setup
 
-Requires the sibling `sdv-py` checkout at
-`C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py` with its `.venv`
-synced (`uv sync --all-extras --dev` there). Discover + capture also need
+Run `uv sync --frozen` in this repo: every launcher sources
+`scripts/_venv.sh`, which runs this repo's own `.venv` (`uv.lock` pins the
+`sportsdataverse` commit; `PY=` overrides it). Discover + capture also need
 ProxyBonanza creds in `~/.Renviron` (or `~/Documents/.Renviron`):
 
 ```
@@ -204,12 +204,12 @@ drivers around the per-stage sequence:
   per team-season vs 3 per game), so it runs first / independently of
   `run_wbb_backfill*.sh`; it does **no** pbp capture.
 - `scripts/droplet_wbb_capture.sh` — the **droplet (Linux) capture
-  launcher**. The base runners default to the Windows dev-box venv; this
-  exports the droplet's `SDV_PY` and the `decodo_patchright` vendor
+  launcher**. The base runners use this repo's own `.venv`
+  (`scripts/_venv.sh`); this exports the `decodo_patchright` vendor
   transport (the US-residential sticky port pool in `canary_vendors.toml`,
   gitignored) and delegates. Every other knob stays env-only, exactly as the
   base runners document them. It refuses to start without
-  `canary_vendors.toml` or the droplet venv.
+  `canary_vendors.toml` or the repo `.venv`.
 
   ```sh
   ./scripts/droplet_wbb_capture.sh --season 2025 --max-contests 25

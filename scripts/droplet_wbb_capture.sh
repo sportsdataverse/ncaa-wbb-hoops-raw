@@ -2,9 +2,9 @@
 # Droplet (Linux) launcher for the NCAA WBB PBP capture, riding the Decodo
 # US-residential sticky port pool in canary_vendors.toml (50 ports).
 #
-# The base runners default to the Windows dev-box venv; this only exports the
-# droplet's SDV_PY + the vendor transport and delegates. All other knobs stay
-# env-only, exactly as run_capture.sh documents them.
+# The base runners use this repo's own .venv (scripts/_venv.sh); this only exports
+# the vendor transport and delegates. All other knobs stay env-only, exactly as
+# run_capture.sh documents them.
 #
 # Usage:
 #   ./scripts/droplet_wbb_capture.sh --season 2025 --max-contests 25
@@ -18,7 +18,6 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-export SDV_PY="${SDV_PY:-/mnt/sdv_repos/sdv-py}"
 export NCAA_VENDOR="${NCAA_VENDOR:-decodo_patchright}"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
@@ -27,12 +26,9 @@ if [ ! -f canary_vendors.toml ]; then
   echo "ERROR: canary_vendors.toml missing (holds the Decodo ports; gitignored)." >&2
   exit 2
 fi
-if [ ! -x "${SDV_PY}/.venv/bin/python" ]; then
-  echo "ERROR: no venv python at ${SDV_PY}/.venv/bin/python" >&2
-  exit 2
-fi
+. scripts/_venv.sh || exit 2
 
-echo "host=$(hostname) SDV_PY=${SDV_PY} vendor=${NCAA_VENDOR}"
+echo "host=$(hostname) PY=${PY} vendor=${NCAA_VENDOR}"
 # Stage 02 is the capture. This delegated to run_capture.sh until 83367e2c66
 # renumbered the stages and deleted it -- the exec target was never updated,
 # so this driver has been dead ever since ("No such file or directory").

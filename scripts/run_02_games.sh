@@ -8,11 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1   # -> ncaa-wbb-hoops-raw repo root
 ROOT="$(pwd)"
-SDV_PY="${SDV_PY:-C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py}"
-# .venv layout is OS-dependent: Linux/droplet = .venv/bin, Windows = .venv/Scripts
-if [ -x "${SDV_PY}/.venv/bin/python" ]; then PY="${PY:-${SDV_PY}/.venv/bin/python}"
-else PY="${PY:-${SDV_PY}/.venv/Scripts/python.exe}"; fi
-
+. scripts/_venv.sh || exit 1
 # ProxyBonanza creds are only the FALLBACK transport. With NCAA_VENDOR set
 # (decodo_patchright), capture rides canary_vendors.toml and never touches PB --
 # demanding PB creds there hard-exits a perfectly valid Decodo run. Same guard
@@ -33,7 +29,6 @@ else
   echo "transport: NCAA_VENDOR=${NCAA_VENDOR} (canary_vendors.toml; ProxyBonanza not used)"
 fi
 
-export PYTHONPATH="${SDV_PY}:${ROOT}/python"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
 

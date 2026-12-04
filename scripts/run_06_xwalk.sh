@@ -13,18 +13,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$(pwd)"
-SDV_PY="${SDV_PY:-}"
-if [ -z "${SDV_PY}" ]; then
-  for c in /mnt/sdv_repos/sdv-py "C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py"; do
-    [ -d "$c" ] && SDV_PY="$c" && break
-  done
-fi
-# venv layout and PYTHONPATH separator follow the OS (Git Bash on Windows vs Linux)
-case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) PY="${PY:-${SDV_PY}/.venv/Scripts/python.exe}"; SEP=";" ;;
-  *) PY="${PY:-${SDV_PY}/.venv/bin/python}"; SEP=":" ;;
-esac
-export PYTHONPATH="${SDV_PY}${SEP}${ROOT}/python"
+. scripts/_venv.sh || exit 1
 export PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
 
 mkdir -p logs

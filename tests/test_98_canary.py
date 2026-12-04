@@ -1,7 +1,7 @@
 """Offline checks for the canary's pure logic: classifier + vendor gating.
 
 No network, no browser. Run: pytest tests/test_98_canary.py
-(with PYTHONPATH="${SDV_PY}:${ROOT}/python", same as scripts/run_98_canary.sh).
+(via `uv run`, the same locked .venv scripts/run_98_canary.sh uses).
 """
 
 from __future__ import annotations

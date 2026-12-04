@@ -8,10 +8,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1   # -> ncaa-wbb-hoops-raw repo root
 ROOT="$(pwd)"
-SDV_PY="${SDV_PY:-C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py}"
+. scripts/_venv.sh || exit 1
 PARSE_WORKERS="${PARSE_WORKERS:-12}"
 
-export PYTHONPATH="${SDV_PY}:${ROOT}/python"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
 
@@ -19,9 +18,6 @@ mkdir -p logs
 LOG="logs/parse_$(date +%Y%m%d_%H%M%S).log"
 echo "log -> ${LOG}  (watch: tail -f ${LOG})"
 
-# .venv layout is OS-dependent: Linux/droplet = .venv/bin, Windows = .venv/Scripts
-if [ -x "${SDV_PY}/.venv/bin/python" ]; then PY="${PY:-${SDV_PY}/.venv/bin/python}"
-else PY="${PY:-${SDV_PY}/.venv/Scripts/python.exe}"; fi
 rc=0
 if [[ " $* " == *" --shard "* ]]; then
   "$PY" python/ncaa_wbb_03_games_parse.py "$@" 2>&1 | tee -a "${LOG}"

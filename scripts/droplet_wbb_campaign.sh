@@ -23,7 +23,6 @@ cd "$(dirname "$0")/.." || exit 1
 SEASON="${1:?usage: droplet_wbb_campaign.sh <season>   (ending year, e.g. 2025)}"
 W="${WORKERS:-8}"
 
-export SDV_PY="${SDV_PY:-/mnt/sdv_repos/sdv-py}"
 export NCAA_VENDOR="${NCAA_VENDOR:-decodo_patchright}"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
@@ -33,6 +32,7 @@ LOG="logs/campaign_${SEASON}_$(date +%Y%m%d_%H%M%S).log"
 say() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
 
 [ -f canary_vendors.toml ] || { say "ERROR: canary_vendors.toml missing"; exit 2; }
+. scripts/_venv.sh || exit 2   # fail fast; the delegated backfill re-sources it
 command -v choom >/dev/null || { say "ERROR: choom not found (util-linux)"; exit 2; }
 
 # Count OOM kills already in the kernel log so we only react to NEW ones.
