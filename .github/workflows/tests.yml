@@ -55,7 +55,7 @@ jobs:
       # sdv-py revision this repo actually claims -- not whatever main happens
       # to resolve to at run time. Bump deliberately with `uv lock`.
       - name: Sync the locked project environment
-        run: uv sync --frozen
+        run: uv sync --frozen --all-extras --all-groups
 
       - name: Lint (pinned ruff rule set)
         run: uv run --no-sync ruff check python/ tests/

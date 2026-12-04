@@ -46,7 +46,7 @@ export PYTHONIOENCODING=utf-8
 # or cannot import it, rather than fall through to an ambient install.
 . scripts/_venv.sh || exit 2
 "$PY" -c "import sportsdataverse" || {
-  echo "ERROR: ${PY} cannot import sportsdataverse -- run 'uv sync --frozen' in $(pwd); refusing to scrape" >&2
+  echo "ERROR: ${PY} cannot import sportsdataverse -- run 'uv sync --frozen --all-extras --all-groups' in $(pwd); refusing to scrape" >&2
   exit 2
 }
 

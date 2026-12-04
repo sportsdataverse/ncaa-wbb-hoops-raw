@@ -147,7 +147,7 @@ quarters model silently empties those seasons.
 
 ## Setup
 
-Run `uv sync --frozen` in this repo: every launcher sources
+Run `uv sync --frozen --all-extras --all-groups` in this repo: every launcher sources
 `scripts/_venv.sh`, which runs this repo's own `.venv` (`uv.lock` pins the
 `sportsdataverse` commit; `PY=` overrides it). Discover + capture also need
 ProxyBonanza creds in `~/.Renviron` (or `~/Documents/.Renviron`):

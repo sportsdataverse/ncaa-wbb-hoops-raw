@@ -112,7 +112,7 @@ referenced by a runbook, a workflow, or another script.
 Root `pyproject.toml` + `uv.lock`. **There is no `requirements.txt`.**
 
 - `sportsdataverse` is pinned to git `main` via `[tool.uv.sources]` — the NCAA
-  engine lands on main ahead of PyPI. CI installs with `uv sync --frozen`, so
+  engine lands on main ahead of PyPI. CI installs with `uv sync --frozen --all-extras --all-groups`, so
   the lockfile is the contract.
 - `[tool.uv] package = false` — `python/` holds flat modules run by path.
 - pytest: `testpaths = ["tests"]`, `pythonpath = ["python"]`, and an
@@ -123,7 +123,7 @@ Root `pyproject.toml` + `uv.lock`. **There is no `requirements.txt`.**
   purpose). The pin is deliberate — ruff's defaults shift between versions.
 
 ```sh
-uv sync --frozen
+uv sync --frozen --all-extras --all-groups
 uv run pytest -q -m "not archive"
 uv run ruff check python/ tests/
 ```
@@ -131,7 +131,7 @@ uv run ruff check python/ tests/
 ## CI
 
 - `.github/workflows/tests.yml` — sparse-checkout (the committed `wbb/` tree
-  never lands on a runner; the tests never read it), then `uv sync --frozen`
+  never lands on a runner; the tests never read it), then `uv sync --frozen --all-extras --all-groups`
   -> `ruff check python/ tests/` -> `bash -n scripts/*.sh` ->
   `pytest -q -m "not archive"`.
 - `.github/workflows/orphan_scripts.yml` — the shared orphan-scripts gate.

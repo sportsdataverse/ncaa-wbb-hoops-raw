@@ -54,7 +54,7 @@ fail loudly — it burns a campaign.
 ## Build & Development Commands
 
 ```sh
-uv sync --frozen
+uv sync --frozen --all-extras --all-groups
 uv run pytest -q -m "not archive"
 uv run ruff check python/ tests/
 
@@ -74,7 +74,7 @@ Wrapper drivers: `run_98_canary.sh` (proxy pre-flight), `run_wbb_backfill.sh`
 - Follow the parent SDK's Python conventions: `snake_case`, 4-space indent.
 - Deps live in `pyproject.toml` + `uv.lock` (no `requirements.txt`);
   `sportsdataverse` is pinned to git `main` via `[tool.uv.sources]` and CI
-  installs with `uv sync --frozen`.
+  installs with `uv sync --frozen --all-extras --all-groups`.
 - ruff is pinned: `select = ["E4","E7","E9","F","I"]`, `ignore = ["E712"]`
   (polars bool masks are written `pl.col("c") == True` on purpose),
   `line-length = 100`. Don't rely on ruff's defaults — they shift between
@@ -89,7 +89,7 @@ Wrapper drivers: `run_98_canary.sh` (proxy pre-flight), `run_wbb_backfill.sh`
 
 ## CI
 
-- `tests.yml` — sparse-checkout, `uv sync --frozen`, `ruff check python/ tests/`,
+- `tests.yml` — sparse-checkout, `uv sync --frozen --all-extras --all-groups`, `ruff check python/ tests/`,
   `bash -n scripts/*.sh`, `pytest -q -m "not archive"`.
 - `orphan_scripts.yml` — the shared `sportsdataverse/.github` orphan-scripts gate.
 
