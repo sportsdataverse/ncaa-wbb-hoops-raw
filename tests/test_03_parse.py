@@ -29,6 +29,8 @@ CONTEST_IDS = [
 ]
 
 FAMILY_KEYS = {"pbp", "lineups", "player_box", "team_box", "shots", "possessions"}
+# Bundle tables parse_bundle also returns (sportsdataverse d970a9d9); not row families.
+EXTRA_KEYS = {"linescore", "team_stats", "officials"}
 KNOWN_GOOD_GAME = "5722355"
 
 
@@ -56,7 +58,7 @@ def test_all_fixtures_produce_six_family_keys() -> None:
         parsed = parse_bundle(bundle, league="wbb")
         assert parsed["contest_id"] == contest_id
         assert isinstance(parsed["contest_id"], str)
-        assert set(parsed.keys()) == {"contest_id", "teams", *FAMILY_KEYS}
+        assert set(parsed.keys()) == {"contest_id", "teams", *FAMILY_KEYS, *EXTRA_KEYS}
         for key in FAMILY_KEYS:
             assert isinstance(parsed[key], list), f"{contest_id}/{key} not a list"
 
@@ -79,7 +81,7 @@ def test_write_parsed_round_trips_valid_json() -> None:
         # plain utf-8 JSON, not gzip
         reloaded = json.loads(path.read_text(encoding="utf-8"))
         assert reloaded["contest_id"] == KNOWN_GOOD_GAME
-        assert set(reloaded.keys()) == {"contest_id", "teams", *FAMILY_KEYS}
+        assert set(reloaded.keys()) == {"contest_id", "teams", *FAMILY_KEYS, *EXTRA_KEYS}
 
 
 def test_parse_and_write_convenience() -> None:

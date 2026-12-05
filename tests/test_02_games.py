@@ -45,7 +45,7 @@ def test_capture_contests_writes_bundles_matching_fixtures() -> None:
             CONTEST_IDS, 2026, root=root, fetch_pages_fn=_fixture_fetch_pages_fn
         )
 
-        assert counts == {"captured": 8, "skipped": 0, "failed": 0}
+        assert counts == {"captured": 8, "skipped": 0, "failed": 0, "not_ready": 0}
 
         for contest_id in CONTEST_IDS:
             assert is_captured(root, "wbb", "2026", contest_id) is True
@@ -64,7 +64,7 @@ def test_capture_contests_is_idempotent() -> None:
             CONTEST_IDS, 2026, root=root, fetch_pages_fn=_fixture_fetch_pages_fn
         )
 
-        assert counts == {"captured": 0, "skipped": 8, "failed": 0}
+        assert counts == {"captured": 0, "skipped": 8, "failed": 0, "not_ready": 0}
 
 
 def test_capture_contests_rejects_shell_page() -> None:
@@ -79,7 +79,7 @@ def test_capture_contests_rejects_shell_page() -> None:
             [CONTEST_IDS[0]], 2026, root=root, fetch_pages_fn=shell_fetch_pages_fn
         )
 
-        assert counts == {"captured": 0, "skipped": 0, "failed": 1}
+        assert counts == {"captured": 0, "skipped": 0, "failed": 1, "not_ready": 0}
         assert is_captured(root, "wbb", "2026", CONTEST_IDS[0]) is False
 
 
@@ -137,7 +137,7 @@ def test_consecutive_failure_counter_resets_on_success() -> None:
         )
 
         # Ran to completion despite 4 failures -- none consecutive enough to trip.
-        assert counts == {"captured": 4, "skipped": 0, "failed": 4}
+        assert counts == {"captured": 4, "skipped": 0, "failed": 4, "not_ready": 0}
 
 
 def test_max_contests_stops_chunk_cleanly_and_resumes() -> None:
@@ -151,7 +151,7 @@ def test_max_contests_stops_chunk_cleanly_and_resumes() -> None:
             fetch_pages_fn=_fixture_fetch_pages_fn,
             max_contests=3,
         )
-        assert first == {"captured": 3, "skipped": 0, "failed": 0}
+        assert first == {"captured": 3, "skipped": 0, "failed": 0, "not_ready": 0}
 
         # Resume: the 3 already-captured are skipped, the next 3 land.
         second = capture_contests(
@@ -161,13 +161,13 @@ def test_max_contests_stops_chunk_cleanly_and_resumes() -> None:
             fetch_pages_fn=_fixture_fetch_pages_fn,
             max_contests=3,
         )
-        assert second == {"captured": 3, "skipped": 3, "failed": 0}
+        assert second == {"captured": 3, "skipped": 3, "failed": 0, "not_ready": 0}
 
         # Finish the tail (8 total: 3 + 3 + 2).
         third = capture_contests(
             CONTEST_IDS, 2026, root=root, fetch_pages_fn=_fixture_fetch_pages_fn
         )
-        assert third == {"captured": 2, "skipped": 6, "failed": 0}
+        assert third == {"captured": 2, "skipped": 6, "failed": 0, "not_ready": 0}
         assert all(is_captured(root, "wbb", "2026", c) for c in CONTEST_IDS)
 
 
@@ -239,10 +239,13 @@ def test_capture_contests_uses_injected_fetcher(tmp_path) -> None:
         def fetch_game_individual_stats(self, cid, force=True):
             return clean
 
+        def fetch_html(self, path, force=True):  # optional pages (team_stats, officials)
+            return clean
+
         def __exit__(self, *exc):
             self.closed = True
 
     fk = FakeFetcher()
     counts = capture_contests(["1"], 2026, league="wbb", root=tmp_path, fetcher=fk)
-    assert counts == {"captured": 1, "skipped": 0, "failed": 0}
+    assert counts == {"captured": 1, "skipped": 0, "failed": 0, "not_ready": 0}
     assert fk.closed
