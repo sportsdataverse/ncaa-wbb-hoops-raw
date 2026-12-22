@@ -239,8 +239,8 @@ def test_capture_contests_uses_injected_fetcher(tmp_path) -> None:
         def fetch_game_individual_stats(self, cid, force=True):
             return clean
 
-        def fetch_html(self, path, force=True):  # optional pages (team_stats, officials)
-            return clean
+        def fetch_html(self, path, force=True):  # optional pages: a whole page with the tab's own table
+            return clean + '<table id="rankings_table"></table><th>Official</th></html>'
 
         def __exit__(self, *exc):
             self.closed = True
