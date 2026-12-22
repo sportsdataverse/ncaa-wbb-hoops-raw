@@ -193,6 +193,14 @@ before a stable recipe; every fix below is committed in the shared engine.
    store collisions. Kill by `Name -match "^(python|chrome)"` + script-name
    pattern only — a broad CommandLine match self-kills the cleanup shell.
 
+> **Superseded 2026-12-21.** **The ceiling is site-wide: 2-4 workers across everything that is running**
+> (measured 2026-12-21). stats.ncaa.org allows about 5 new browser sessions a
+> minute over all our jobs together, whatever the proxy pool size. At 8 workers
+> on 200 separate Decodo IPs, pages per Akamai denial fell from about 20 to 2.5
+> within 10 minutes. The 2026-08-01 "up to 8 workers have run clean" note no
+> longer holds. A nightly run, a backfill and a catch-up share the same budget,
+> so count them together.
+
 **Worker ceiling CORRECTED (user-verified):** the "WORKERS 1–2 max, 4 = ban"
 rule in §5 was measured on the shared ProxyBonanza datacenter pool — it is
 **pool-relative, not absolute**. With per-worker DISJOINT sticky residential

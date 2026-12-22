@@ -299,15 +299,16 @@ crosswalk-coverage `ValueError` from `discover_season`.
 
 ## Safe-rate rule (capture)
 
-**The worker ceiling is pool-relative, not absolute** (user-verified
-2026-08-01 on the MBB sibling, `docs/SCRAPING_NOTES.md`): the old "1-2
-workers max" rule was measured on a shared datacenter pool. With per-worker
-DISJOINT sticky residential ports (the `decodo_patchright` port pool), up to
-8 workers have run clean — what matters is **per-IP pacing**, and the
-fetcher shards the port pool by worker index so workers never pile onto one
-port. Each worker is a *separate process* running `run_02_games.sh` with a
-disjoint `--shard i/N` -- never threads inside one process. On a
-shared/unsharded pool, stay at 1-2:
+**The ceiling is site-wide: 2-4 workers across everything that is running**
+(measured 2026-12-21). stats.ncaa.org allows about 5 new browser sessions a
+minute over all our jobs together, whatever the proxy pool size. At 8 workers
+on 200 separate Decodo IPs, pages per Akamai denial fell from about 20 to 2.5
+within 10 minutes. The 2026-08-01 "up to 8 workers have run clean" note no
+longer holds. A nightly run, a backfill and a catch-up share the same budget,
+so count them together.
+
+Each worker is a *separate process* running `run_02_games.sh` with a disjoint
+`--shard i/N`, never threads inside one process:
 
 ```sh
 ./scripts/run_02_games.sh --season 2025                    # 1 worker (proven-safe default)

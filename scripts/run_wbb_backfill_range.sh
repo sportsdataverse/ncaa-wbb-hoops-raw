@@ -5,9 +5,9 @@
 #
 # Transport: capture rides the canary-validated Decodo US-residential sticky
 # sessions (NCAA_VENDOR=decodo_patchright by default; creds in the gitignored
-# canary_vendors.toml — the sticky session id is re-minted on every chunk, so
-# each chunk gets a fresh IP and the ~70min/~1400-bundle session ceiling never
-# binds). Discovery (team pages, ~350/season) stays on the sdv-py
+# canary_vendors.toml. One exit IP per browser launch; sdv-py moves to an unused
+# proxy, or a new session id, after a denial or an aged session, so the
+# ~70min/~1400-bundle session ceiling never binds). Discovery (team pages, ~350/season) stays on the sdv-py
 # ProxyBonanza browser transport inside run_01_schedules.sh.
 #
 # SAFE RATE (measured 2026-07): 1-2 capture workers, serial preferred; chunk

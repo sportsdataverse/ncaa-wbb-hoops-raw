@@ -21,9 +21,8 @@
 #   WBB_SEASON         override the resolved season   (default: from date)
 #   WBB_MAX_CONTESTS   per-run capture cap             (default 60)
 #
-# SAFE RATE: a cron entry stays at 1 worker (no --shard) regardless of the
-# README's "up to 8 workers on a disjoint Decodo pool" ceiling -- that ceiling
-# is for a bounded backfill campaign, not an unattended nightly job. NCAA_VENDOR
+# SAFE RATE: a cron entry stays at 1 worker (no --shard): the README's
+# 2-4 worker ceiling is shared by every stats.ncaa.org job running at the time. NCAA_VENDOR
 # must be set (decodo_patchright); the unset-vendor fallback demands
 # ProxyBonanza creds from .Renviron, which a cron environment does not source.
 set -uo pipefail
