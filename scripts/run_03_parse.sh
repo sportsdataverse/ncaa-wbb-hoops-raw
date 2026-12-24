@@ -20,7 +20,7 @@ echo "log -> ${LOG}  (watch: tail -f ${LOG})"
 
 rc=0
 if [[ " $* " == *" --shard "* ]]; then
-  "$PY" python/ncaa_wbb_03_games_parse.py "$@" 2>&1 | tee -a "${LOG}"
+  "$PY" python/ncaa_wbb_03_games_parse.py --order-repairs --compress "$@" 2>&1 | tee -a "${LOG}"
   rc=${PIPESTATUS[0]}
 else
   pids=()
@@ -28,7 +28,7 @@ else
     # Each shard writes its OWN log. With every shard appending to one file the
     # writes interleave mid-LINE -- a warning gets spliced by another shard's
     # output and even `grep -c` returns different counts between reads.
-    "$PY" python/ncaa_wbb_03_games_parse.py "$@" --shard "${i}/${PARSE_WORKERS}" \
+    "$PY" python/ncaa_wbb_03_games_parse.py --order-repairs --compress "$@" --shard "${i}/${PARSE_WORKERS}" \
       > "${LOG%.log}.shard${i}.log" 2>&1 &
     pids+=($!)
   done
