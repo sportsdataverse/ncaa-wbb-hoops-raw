@@ -72,7 +72,7 @@ STAGES: tuple[tuple[str, str, str, bool, bool, bool], ...] = (
 LIBRARY_MODULES = ("bundle", "identity")
 
 # tests/ suites that cover a scripts/ driver rather than a stage or library.
-DRIVER_TESTS = ("test_daily_season.py",)
+DRIVER_TESTS = ("test_backfill_status.py", "test_daily_season.py")
 
 # scripts/ drivers that compose stages rather than being one. The league
 # pair (run_<lg>_backfill{,_range}) is added per-repo in the check below.
@@ -93,6 +93,13 @@ CAMPAIGN_SCRIPTS = (
 # name sets (see the module docstring's portability note -- this file itself
 # must then stay byte-identical, so both copies get the same edit).
 REQUIRED_TEST_FUNCTIONS: dict[str, frozenset[str]] = {
+    "test_backfill_status.py": frozenset(
+        {
+            "test_parse_scoped_and_shard_errors_preserved",
+            "test_clean_retry_clears_only_its_season",
+            "test_range_status",
+        }
+    ),
     "test_bundle.py": frozenset(
         {
             "test_round_trip",
@@ -230,6 +237,12 @@ REQUIRED_TEST_FUNCTIONS: dict[str, frozenset[str]] = {
 # reason so this dict can't quietly absorb something that should instead
 # have been added to REQUIRED_TEST_FUNCTIONS (in BOTH twins).
 LEAGUE_SPECIFIC_TESTS: dict[str, dict[str, tuple[str, str]]] = {
+    "test_backfill_status.py": {
+        "test_droplet_checks_oom_before_parse_failure": (
+            "wbb",
+            "Only the WBB repository has a droplet campaign driver with an OOM retry loop.",
+        ),
+    },
     "test_01_schedules.py": {
         "test_discover_season_league_wbb_selects_wbb_crosswalk_not_mbb": (
             "wbb",

@@ -32,7 +32,14 @@ else
       > "${LOG%.log}.shard${i}.log" 2>&1 &
     pids+=($!)
   done
-  for p in "${pids[@]}"; do wait "$p" || rc=$?; done
+  # Reap every shard. A later ordinary error must not hide an OOM kill.
+  for p in "${pids[@]}"; do
+    shard_rc=0
+    wait "$p" || shard_rc=$?
+    if [ "$shard_rc" -eq 137 ] || { [ "$rc" -ne 137 ] && [ "$shard_rc" -gt "$rc" ]; }; then
+      rc="$shard_rc"
+    fi
+  done
   # Fold the per-shard logs into the combined one, whole-file, so nothing is
   # spliced and `tail -f ${LOG}` still finds everything in one place.
   for f in "${LOG%.log}".shard*.log; do

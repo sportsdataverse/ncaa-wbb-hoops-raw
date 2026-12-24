@@ -188,15 +188,25 @@ WORKERS=2 CHUNK=1500 ./scripts/run_wbb_backfill.sh 2025 # 2 workers (measured ce
 `run_wbb_backfill.sh` is the **single-season** chain. The other wrapper
 drivers around the per-stage sequence:
 
+- `scripts/daily_wbb_scraper.sh` runs from the droplet crontab during the
+  season. It refreshes the schedule, captures games, parses the current
+  season, updates crosswalks, rosters and datasets, then runs the commit
+  helper. Check season resolution offline with
+  `bash scripts/daily_wbb_scraper.sh --print-season`. Running without
+  that flag can fetch data and push changes.
 - `scripts/run_wbb_backfill_range.sh [start] [end]` — **multi-season
   campaign** (default 2025 down to 2010), newest-first, wrapping
   `run_wbb_backfill.sh` per season: capture runs in chunked rounds (a
   fresh sticky IP each chunk) with cooldowns between rounds and after
   ban hard-stops, and up to `MAX_ROUNDS` straggler rounds per season
-  before moving on (re-run later to finish the remainder). A round where
-  only the parse stage failed (`run_wbb_backfill.sh` exit 3) is not a
-  ban: it gets the normal cooldown, and the campaign exits 3 naming those
-  seasons.
+  before moving on. Each round parses only its requested season.
+  A per-game parse failure after a clean capture gets the normal cooldown.
+  A later clean round clears that season from the exit 3 summary. This
+  tracks the latest run only. Inspect earlier parse logs for games already
+  written with `parse_errors` since the parser skips existing files.
+  Incomplete capture (including exhausted rounds) takes priority with
+  exit 1. An empty raw tree after clean capture (2) or a killed worker
+  (137) stops the range immediately.
 - `scripts/run_reference_backfill.sh [start] [end]` — reference-only
   companion to the pbp backfill: per season (newest-first) it chains
   `run_01_schedules.sh` -> sharded `ncaa_wbb_04_rosters_scrape.py` -> `run_05_datasets.sh`,
@@ -227,6 +237,9 @@ drivers around the per-stage sequence:
   `oom_score_adj` is inherited by every python and chrome descendant, so the
   sweep is sacrificed before any production service. Capture checkpoints
   per file, so an OOM kill costs at most one bundle per worker.
+  On a failed run, exit 137 or a new kernel OOM record takes priority
+  over exit 3. Retries halve capture workers and cap parse workers at
+  the reduced count, preserving any lower `PARSE_WORKERS` setting.
 
   ```sh
   ./scripts/droplet_wbb_campaign.sh 2025             # WORKERS=8 (default)

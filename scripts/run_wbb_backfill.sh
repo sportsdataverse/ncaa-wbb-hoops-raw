@@ -140,7 +140,14 @@ else
     ./scripts/run_02_games.sh "${CAP_ARGS[@]}" --shard "${i}/${WORKERS}" &
     pids+=($!)
   done
-  for p in "${pids[@]}"; do wait "$p" || rc=$?; done
+  # Reap every shard. A later ordinary error must not hide an OOM kill.
+  for p in "${pids[@]}"; do
+    shard_rc=0
+    wait "$p" || shard_rc=$?
+    if [ "$shard_rc" -eq 137 ] || { [ "$rc" -ne 137 ] && [ "$shard_rc" -gt "$rc" ]; }; then
+      rc="$shard_rc"
+    fi
+  done
 fi
 if [ "$rc" -ne 0 ]; then
   say "capture stopped (rc=${rc}) -- a ban/soft-ban hard-stop or Ctrl-C (see the capture log)."
@@ -155,23 +162,28 @@ say "=== parse captured bundles -> wbb/json/ ==="
 # summary still runs. Earlier sdv-py exits 0 there and nothing below changes.
 PARSE_FAILED_RC=3
 prc=0
-./scripts/run_03_parse.sh --league wbb || prc=$?
+./scripts/run_03_parse.sh --league wbb --season "$SEASON" || prc=$?
 if [ "$prc" -ne 0 ]; then
-  say "parse FAILED (rc=${prc}) -- the other games are written; see the parse log above."
+  say "parse FAILED (season=${SEASON} rc=${prc}) -- see the parse log above."
 fi
 
 # --- summary + next step ---
 CAP="$(find wbb/raw -name '*.json.gz' 2>/dev/null | wc -l | tr -d ' ')"
 JSON="$(ls wbb/json 2>/dev/null | wc -l | tr -d ' ')"
 say "DONE: captured_bundles=${CAP} parsed_json=${JSON} (capture rc=${rc}, parse rc=${prc})"
-if [ "$rc" -eq 0 ]; then
+if [ "$rc" -eq 0 ] && [ "$prc" -eq 0 ]; then
   say "next -> build the -data parquet (Phase 2, not yet built as of this branch):"
   say "  cd ${ROOT}/../ncaa-wbb-hoops-data && python -m ncaa_wbb_data_build build --dataset all --season ${SEASON}"
-else
+elif [ "$rc" -ne 0 ]; then
   say "capture INCOMPLETE (rc=${rc}) -- re-run this script to continue before building."
 fi
-if [ "$rc" -eq 0 ] && [ "$prc" -ne 0 ]; then
-  rc="$PARSE_FAILED_RC"
+# Preserve capture hard-stops even when there was nothing to parse.
+# Only the parser's per-game error code maps to 3. Never hide an OOM.
+if [ "$prc" -eq 137 ]; then
+  rc=137
+elif [ "$rc" -eq 0 ]; then
+  rc="$prc"
+  if [ "$prc" -eq 1 ]; then rc="$PARSE_FAILED_RC"; fi
 fi
 echo "EXIT=${rc}" | tee -a "$LOG"
 exit "$rc"
