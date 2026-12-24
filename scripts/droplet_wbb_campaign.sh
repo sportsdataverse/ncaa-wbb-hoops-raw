@@ -52,17 +52,18 @@ while [ "$W" -ge 1 ]; do
   say "run exited rc=${rc} (oom kills: ${BASE_OOM} -> ${NOW_OOM})"
 
   [ "$rc" -eq 0 ] && { say "SEASON ${SEASON} COMPLETE"; break; }
-  # 3 = run_wbb_backfill.sh PARSE_FAILED_RC: capture clean, parse stage failed. Not an OOM.
-  [ "$rc" -eq 3 ] && { say "SEASON ${SEASON} capture done; parse failures (rc=3) -- see the parse log"; break; }
-
   if [ "$NOW_OOM" -gt "$BASE_OOM" ] || [ "$rc" -eq 137 ]; then
     BASE_OOM="$NOW_OOM"
     W=$((W / 2))
     [ "$W" -lt 1 ] && { say "OOM at 1 worker -- a single unit exceeds budget; STOPPING"; break; }
+    # Capture and parse use separate pools. Never raise a lower parser cap.
+    if [ "${PARSE_WORKERS:-12}" -gt "$W" ]; then export PARSE_WORKERS="$W"; fi
     say "OOM detected -> halving to WORKERS=${W}, cooling down 60s, resuming from checkpoint"
     sleep 60
     continue
   fi
+
+  [ "$rc" -eq 3 ] && { say "SEASON ${SEASON} capture done; parse failures (rc=3) -- see the parse log"; break; }
 
   # ponytail: any non-OOM failure (ban hard-stop, crosswalk refusal) stops the
   # loop rather than retrying -- retry policy for bans already lives in

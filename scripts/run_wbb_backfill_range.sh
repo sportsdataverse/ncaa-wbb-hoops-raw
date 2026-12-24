@@ -29,7 +29,8 @@
 #
 # A round that exits 3 (run_wbb_backfill.sh PARSE_FAILED_RC: capture clean, parse
 # failed) is a clean capture round: COOLDOWN_S, never BAN_COOLDOWN_S. The campaign
-# then exits 3 and names those seasons; otherwise it exits 0.
+# reports only unresolved failures (3). Incomplete capture takes priority (1).
+# Other errors such as an empty raw tree (2) or a killed worker (137) stop the run.
 #
 # Watch live:   tail -f logs/backfill_range_<ts>.log
 # Ctrl-C:       safe anytime — per-game JSON on disk IS the checkpoint; re-run
@@ -49,6 +50,7 @@ COOLDOWN_S="${COOLDOWN_S:-300}"
 BAN_COOLDOWN_S="${BAN_COOLDOWN_S:-1800}"
 MAX_ROUNDS="${MAX_ROUNDS:-12}"
 PARSE_FAILED_SEASONS=""
+INCOMPLETE_SEASONS=""
 
 mkdir -p logs
 LOG="logs/backfill_range_$(date +%Y%m%d_%H%M%S).log"
@@ -70,9 +72,11 @@ print(max(total - have, 0) if total else -1)
 for season in $(seq "$START" -1 "$END"); do
   say "=== season ${season} ==="
   round=0
+  parse_failed=0
   while :; do
     round=$((round + 1))
     if [ "$round" -gt "$MAX_ROUNDS" ]; then
+      INCOMPLETE_SEASONS+=" $season"
       say "season ${season}: MAX_ROUNDS=${MAX_ROUNDS} reached with $(remaining "$season") remaining -- moving on (re-run later to finish)"
       break
     fi
@@ -89,8 +93,14 @@ for season in $(seq "$START" -1 "$END"); do
     cap_rc="$rc"
     if [ "$rc" -eq 3 ]; then
       cap_rc=0
-      case " ${PARSE_FAILED_SEASONS} " in *" ${season} "*) ;; *) PARSE_FAILED_SEASONS="${PARSE_FAILED_SEASONS} ${season}" ;; esac
+      parse_failed=1
       say "season ${season}: round ${round} had parse failures (rc=3, not a ban) -- the other games are written"
+    elif [ "$rc" -eq 0 ]; then
+      parse_failed=0
+    elif [ "$rc" -ne 1 ]; then
+      say "season ${season}: round ${round} stopped (rc=${rc})"
+      echo "EXIT=${rc}" | tee -a "$LOG"
+      exit "$rc"
     fi
     # A clean round that captured NOTHING means the remainder is un-capturable,
     # not merely un-captured: every season carries a few pageless/cancelled
@@ -104,7 +114,12 @@ for season in $(seq "$START" -1 "$END"); do
       break
     fi
     if [ "$left" = "0" ]; then
-      say "season ${season}: COMPLETE (round ${round})"
+      if [ "$cap_rc" -ne 0 ]; then
+        INCOMPLETE_SEASONS+=" $season"
+        say "season ${season}: capture failed despite zero remaining (rc=${rc})"
+      else
+        say "season ${season}: capture COMPLETE (round ${round})"
+      fi
       break
     elif [ "$left" = "-1" ]; then
       # Discovery produced no rows (a bm-verify hard-stop mid-sweep kills the
@@ -122,13 +137,17 @@ for season in $(seq "$START" -1 "$END"); do
       sleep "$COOLDOWN_S"
     fi
   done
+  if [ "$parse_failed" -eq 1 ]; then PARSE_FAILED_SEASONS+=" $season"; fi
 done
 say "campaign finished ${START}..${END}"
-# Exit 3 when any season's parse stage failed, so the operator sees it; 0 otherwise.
 final_rc=0
 if [ -n "${PARSE_FAILED_SEASONS}" ]; then
   say "parse failures in season(s):${PARSE_FAILED_SEASONS} -- see logs/parse_*.log; re-run run_03_parse.sh once fixed"
   final_rc=3
+fi
+if [ -n "${INCOMPLETE_SEASONS}" ]; then
+  say "incomplete capture in season(s):${INCOMPLETE_SEASONS} -- re-run to resume"
+  final_rc=1
 fi
 echo "EXIT=${final_rc}" | tee -a "$LOG"
 exit "$final_rc"
