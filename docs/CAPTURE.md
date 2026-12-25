@@ -42,7 +42,7 @@ Set `PY=` to use another interpreter.
 | `scripts/run_wbb_backfill.sh <season>` | Schedules, games and parsing for one season, 2010 to 2026. `WORKERS=` (1) and `CHUNK=` | No |
 | `scripts/run_wbb_backfill_range.sh [newest] [oldest]` | The same for several seasons, newest first (2025 to 2010), with pauses between rounds | No |
 | `scripts/run_reference_backfill.sh [newest] [oldest]` | Schedules, rosters and teams for several seasons, newest first (2026 to 2010). Its default is `WORKERS=12`, above the shared limit today: pass `WORKERS=2` | Commits and **pushes** each season, unless `PUSH=0` |
-| `scripts/droplet_wbb_capture.sh` | `run_02_games.sh` with the `decodo_patchright` service. Needs `canary_vendors.toml` and the `.venv` | No |
+| `scripts/droplet_wbb_capture.sh` | `run_02_games.sh` with the `decodo_patchright` service, then one pass of `run_autocommit.sh`. Needs `canary_vendors.toml` and the `.venv` | Commits and **pushes** once at the end, unless `PUSH=0` |
 | `scripts/run_autocommit.sh` | Commits finished files every `INTERVAL=600` seconds beside a long backfill. One per clone | Commits and **pushes**, unless `PUSH=0` |
 
 The single stages are `scripts/run_01_schedules.sh`, `run_02_games.sh`, `run_03_parse.sh`, `run_04_rosters.sh`,
@@ -51,6 +51,14 @@ The single stages are `scripts/run_01_schedules.sh`, `run_02_games.sh`, `run_03_
 The backfill refuses seasons past `MAX_SEASON` in `scripts/run_wbb_backfill.sh`, because schedules are found through the
 team ids in `sportsdataverse-py`. Raise it once that list covers the new season.
 
+Two things to know before a backfill:
+
+- **Finding the schedule has its own worker count.** `run_01_schedules.sh` starts `DISCOVER_WORKERS` processes, 12 by
+  default, whatever `WORKERS` says. That is above the shared limit, so pass `DISCOVER_WORKERS=2` as well.
+- **A season that already has rows is not searched again.** If `schedule_master.parquet` holds even one game of the
+  season, such as those added by a daily run, the backfill goes straight to the games and can miss the rest. To search the
+  whole season first, run `DISCOVER_WORKERS=2 bash scripts/run_01_schedules.sh --season <season>`.
+
 ## The women's launchers
 
 `scripts/droplet_wbb_campaign.sh <season>` wraps the season backfill for a server that also runs other services. It
@@ -58,7 +66,10 @@ marks the capture as the first thing to be killed when memory runs out, and halv
 starts at `WORKERS=8`, which is above the shared limit today: pass `WORKERS=2`.
 
 `ops/watchdog_stalled_capture.sh` stops capture workers that have written nothing for `STALL_S` seconds (480 by
-default), so a long backfill can move on to its next season. Run it beside any backfill over several seasons:
+default), so a long backfill can move on to its next season. It finds the workers through PowerShell, so it **works only on
+Windows**. On Linux it always counts zero workers and stops nothing. There, find a stuck worker with
+`pgrep -af ncaa_wbb_02_games` and stop it by its process id; the backfill then moves on. On Windows, run it beside any
+backfill over several seasons:
 
 ```sh
 mkdir -p logs && nohup bash ops/watchdog_stalled_capture.sh >> logs/watchdog.log 2>&1 &

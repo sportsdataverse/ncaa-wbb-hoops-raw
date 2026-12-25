@@ -63,8 +63,8 @@ flowchart LR
 ### **Ids**
 
 - `team_id` and `player_id` are stats.ncaa.org ids and change every season. Join seasons on the ESPN ids or on names.
-- Schedules and rosters carry `espn_team_id`. The play-by-play and box score tables do not: join `wbb/teams` on
-  `ncaa_team_id`.
+- Schedules and rosters carry `espn_team_id`. The play-by-play and box score tables do not. Join `ncaa_team_id` in
+  `wbb/teams` to `home_ncaa_team_id` or `away_ncaa_team_id` in the plays, and to `team_ncaa_team_id` in the box scores.
 - In rosters, `player` is the all-capitals `FIRST.LAST` form that play-by-play uses, and `clean_name` is the readable one.
 - An ESPN id that could not be matched is left empty, and `unmatched_reason` in the player crosswalk says why.
 
@@ -274,7 +274,8 @@ uv run --no-sync ruff check python/ tests/
 (for f in scripts/*.sh; do bash -n "$f" || exit 1; done)
 ```
 
-Fixes to the capture or the parser go in `sportsdataverse-py`, then `uv lock --upgrade-package sportsdataverse` here.
+Fixes to the capture or the parser go in `sportsdataverse-py`. This repository uses one fixed commit of it: set `rev` in
+`pyproject.toml` to the new commit, then run `uv lock`.
 
 ## **The SportsDataverse**
 
