@@ -54,7 +54,7 @@ def test_parse_scoped_and_shard_errors_preserved(scripts, capture, first, last, 
     assert result.returncode == expected, result.stdout
     calls = (scripts.parent / "calls").read_text().splitlines()
     assert sorted(calls) == [
-        f"python/ncaa_wbb_03_games_parse.py --league wbb --season 2025 --shard {i}/2"
+        f"python/ncaa_wbb_03_games_parse.py --order-repairs --compress --league wbb --season 2025 --shard {i}/2"
         for i in range(2)
     ]
 
