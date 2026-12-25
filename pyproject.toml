@@ -26,7 +26,7 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 # no lock, and the launchers relied on a PYTHONPATH into a sibling sdv-py
 # checkout that no runner has.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "703e834a0be271dde1c30c2dec24b5962a5cd104" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "66dba94fd492e7e26874ffff1e66e1de541d737b" }
 
 # Not an installable package: python/ holds flat ncaa_* modules and their
 # launchers, imported by path. uv still manages the venv and lock.

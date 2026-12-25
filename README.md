@@ -207,6 +207,18 @@ drivers around the per-stage sequence:
   Incomplete capture (including exhausted rounds) takes priority with
   exit 1. An empty raw tree after clean capture (2) or a killed worker
   (137) stops the range immediately.
+- `scripts/refresh_wbb_rosters.sh` — off-season **refresh of the season just
+  finished**. The daily driver saves each team's roster page once, in early
+  November, so its coach records and roster are the preseason ones until this
+  fetches the pages again (`run_04_rosters.sh --refresh-before DATE`), rebuilds
+  the season file and commits. A page saved on or after `REFRESH_BEFORE`
+  (default: the first of this month) is left alone, so an interrupted run
+  resumes; a new page without the players or the coach card the saved one has
+  replaces nothing. About 365 pages, one worker. Meant for the droplet crontab a
+  few times between April and October, on two days in a row each time; it
+  refuses to run from November to March unless `WBB_SEASON` names a season.
+  Check the plan offline with
+  `bash scripts/refresh_wbb_rosters.sh --print-plan`.
 - `scripts/run_reference_backfill.sh [start] [end]` — reference-only
   companion to the pbp backfill: per season (newest-first) it chains
   `run_01_schedules.sh` -> sharded `ncaa_wbb_04_rosters_scrape.py` -> `run_05_datasets.sh`,
@@ -412,6 +424,7 @@ ncaa-wbb-hoops-raw/
 ├── scripts/   # bash drivers (the daily/weekly entry points)
 │   ├── droplet_wbb_campaign.sh
 │   ├── droplet_wbb_capture.sh
+│   ├── refresh_wbb_rosters.sh
 │   ├── run_01_schedules.sh
 │   ├── run_02_games.sh
 │   ├── run_03_parse.sh
