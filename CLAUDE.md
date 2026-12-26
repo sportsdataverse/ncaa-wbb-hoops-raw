@@ -21,7 +21,7 @@ scraper** — same transport, same fetcher, same safe-rate rules. The `python/`
 modules default `--league` to `"wbb"`; `"mbb"` remains a legitimate runtime
 value there for parity/regression checks against the MBB scraper.
 
-`README.md` is the operator-facing runbook. This file is the agent-facing
+`README.md` has the run order and `docs/CAPTURE.md` the capture rules. This file is the agent-facing
 companion — read both.
 
 > **REQUIRED READING before any live `stats.ncaa.org` scrape:
