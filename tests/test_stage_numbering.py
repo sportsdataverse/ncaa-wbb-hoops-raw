@@ -72,7 +72,12 @@ STAGES: tuple[tuple[str, str, str, bool, bool, bool], ...] = (
 LIBRARY_MODULES = ("bundle", "identity")
 
 # tests/ suites that cover a scripts/ driver rather than a stage or library.
-DRIVER_TESTS = ("test_backfill_status.py", "test_daily_season.py", "test_refresh_rosters.py")
+DRIVER_TESTS = (
+    "test_backfill_status.py",
+    "test_daily_season.py",
+    "test_proxy_creds.py",
+    "test_refresh_rosters.py",
+)
 
 # scripts/ drivers that compose stages rather than being one. The league
 # pair (run_<lg>_backfill{,_range}) is added per-repo in the check below.
