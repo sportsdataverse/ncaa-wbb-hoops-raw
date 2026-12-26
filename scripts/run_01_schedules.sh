@@ -27,7 +27,9 @@ if [ -z "${NCAA_VENDOR:-}" ]; then
   RENV="${HOME}/.Renviron"
   [ -f "$RENV" ] || RENV="${HOME}/Documents/.Renviron"
   getcred() { grep -E "^$1=" "$RENV" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' | tr -d '\r'; }
-  export SDV_PY_PROXYBONANZA_KEY="$(getcred PROXYBONANZA_API_KEY)"
+  # The droplet stores the key as PROXY_KEY; a dev box may still have the older name.
+  SDV_PY_PROXYBONANZA_KEY="$(getcred PROXYBONANZA_API_KEY)"
+  export SDV_PY_PROXYBONANZA_KEY="${SDV_PY_PROXYBONANZA_KEY:-$(getcred PROXY_KEY)}"
   export SDV_PY_PROXYBONANZA_PKG="$(getcred PROXY_PKG)"
   if [ -z "${SDV_PY_PROXYBONANZA_KEY}" ] || [ -z "${SDV_PY_PROXYBONANZA_PKG}" ]; then
     echo "ERROR: no NCAA_VENDOR set and no proxy creds in ${RENV}" >&2

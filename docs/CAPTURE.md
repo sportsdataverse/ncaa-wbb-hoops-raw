@@ -26,7 +26,8 @@ Two ways to connect, and the capture needs one of them:
 
 - `NCAA_VENDOR=<name>` uses that service from `canary_vendors.toml`, which git ignores. Copy
   `canary_vendors.toml.example` to start.
-- Otherwise the launchers read `PROXYBONANZA_API_KEY` and `PROXY_PKG` from `~/.Renviron`.
+- Otherwise the launchers read the key from `PROXYBONANZA_API_KEY` or, without it, `PROXY_KEY`, and the package id from
+  `PROXY_PKG`, all in `~/.Renviron`.
 
 Neither is printed or saved to the logs. `bash scripts/run_98_canary.sh` tests the services in
 `canary_vendors.toml` before you commit to one.
