@@ -166,6 +166,7 @@ ncaa-wbb-hoops-raw/
 │   ├── daily_wbb_scraper.sh
 │   ├── droplet_wbb_campaign.sh
 │   ├── droplet_wbb_capture.sh
+│   ├── refresh_wbb_rosters.sh
 │   ├── run_01_schedules.sh
 │   ├── run_02_games.sh
 │   ├── run_03_parse.sh

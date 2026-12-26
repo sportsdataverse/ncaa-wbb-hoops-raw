@@ -43,6 +43,7 @@ Set `PY=` to use another interpreter.
 | `scripts/run_wbb_backfill.sh <season>` | Schedules, games and parsing for one season, 2010 to 2026. `WORKERS=` (1) and `CHUNK=` | No |
 | `scripts/run_wbb_backfill_range.sh [newest] [oldest]` | The same for several seasons, newest first (2025 to 2010), with pauses between rounds | No |
 | `scripts/run_reference_backfill.sh [newest] [oldest]` | Schedules, rosters and teams for several seasons, newest first (2026 to 2010). Its default is `WORKERS=12`, above the shared limit today: pass `WORKERS=2` | Commits and **pushes** each season, unless `PUSH=0` |
+| `scripts/refresh_wbb_rosters.sh` | Fetches the roster pages of the season just finished again, because the daily run saves each one only once, in November. A page saved on or after `REFRESH_BEFORE` (default: the first of this month) is left alone, and a page that lost its players or coach replaces nothing. Refuses to run from November to March unless `WBB_SEASON` names a season. `--print-plan` shows the plan offline | Commits and **pushes** |
 | `scripts/droplet_wbb_capture.sh` | `run_02_games.sh` with the `decodo_patchright` service, then one pass of `run_autocommit.sh`. Needs `canary_vendors.toml` and the `.venv` | Commits and **pushes** once at the end, unless `PUSH=0` |
 | `scripts/run_autocommit.sh` | Commits finished files every `INTERVAL=600` seconds beside a long backfill. One per clone | Commits and **pushes**, unless `PUSH=0` |
 

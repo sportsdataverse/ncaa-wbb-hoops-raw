@@ -100,7 +100,8 @@ Wrappers: `run_98_canary.sh` (pre-flight proxy-vendor scorecard),
 `run_wbb_backfill.sh` (single-season discover->capture->parse chain; holds the
 `MAX_SEASON` guard), `run_wbb_backfill_range.sh` (multi-season campaign
 wrapping it), `run_reference_backfill.sh` (reference-only companion; no pbp
-capture), `run_autocommit.sh` (settle-aware incremental commit sweep, safe to
+capture), `refresh_wbb_rosters.sh` (off-season refetch of the finished season's roster
+pages, for the crontab), `run_autocommit.sh` (settle-aware incremental commit sweep, safe to
 run concurrently with an active capture).
 
 `.github/workflows/orphan_scripts.yml` runs the shared
