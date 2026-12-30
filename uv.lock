@@ -2101,7 +2101,7 @@ dev = [
 requires-dist = [
     { name = "patchright", specifier = ">=1.64.3" },
     { name = "polars", specifier = ">=2.0,<3" },
-    { name = "sportsdataverse", extras = ["all", "mcp", "models", "nflpro", "pdf", "pff", "sdvplot", "soccer", "sportypy", "tests"], git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=328b8eef6fd980341224d48cf88aa6130cbe7022" },
+    { name = "sportsdataverse", extras = ["all", "mcp", "models", "nflpro", "pdf", "pff", "sdvplot", "soccer", "sportypy", "tests"], git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=fa505e43eec50a17bb69cca1996f1980fa81dbd6" },
 ]
 
 [package.metadata.requires-dev]
@@ -3663,7 +3663,7 @@ wheels = [
 [[package]]
 name = "sportsdataverse"
 version = "0.2.0"
-source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=328b8eef6fd980341224d48cf88aa6130cbe7022#328b8eef6fd980341224d48cf88aa6130cbe7022" }
+source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=fa505e43eec50a17bb69cca1996f1980fa81dbd6#fa505e43eec50a17bb69cca1996f1980fa81dbd6" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "cyclopts" },
