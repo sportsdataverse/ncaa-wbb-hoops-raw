@@ -28,6 +28,9 @@ Two ways to connect, and the capture needs one of them:
   `canary_vendors.toml.example` to start.
 - Otherwise the launchers read the key from `PROXYBONANZA_API_KEY` or, without it, `PROXY_KEY`, and the package id from
   `PROXY_PKG`, all in `~/.Renviron`.
+- **Evomi is the backup to Decodo.** The nightly run stays on `decodo_patchright`; `NCAA_VENDOR=evomi` switches a run
+  over once the entry is filled in. It passed the men's service check on 2027-01-01 (20 of 20 pages, one run from a
+  home connection) and has not been tried here. More addresses do not raise the worker limit above.
 
 Neither is printed or saved to the logs. `bash scripts/run_98_canary.sh` tests the services in
 `canary_vendors.toml` before you commit to one.
